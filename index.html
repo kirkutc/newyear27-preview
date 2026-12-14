@@ -140,7 +140,10 @@
       border-bottom: 1px solid rgba(230, 232, 238, .85);
       background: rgba(245, 246, 248, .86);
       backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      transition: transform .26s var(--ot-ease);
+      will-change: transform;
     }
+    .site-header.header-hidden { transform: translateY(-100%); }
     .header-inner {
       display: flex; height: 74px; align-items: center; justify-content: space-between; gap: 20px;
     }
@@ -3778,6 +3781,32 @@ const hotelPhotos = {
         $("#choice").scrollIntoView({ behavior: "smooth" });
       });
     });
+
+    let lastScrollY = Math.max(0, window.scrollY || 0);
+    const siteHeader = $("#siteHeader");
+    function updateMobileHeader() {
+      if (!siteHeader) return;
+      if (window.innerWidth > 860) {
+        siteHeader.classList.remove("header-hidden");
+        lastScrollY = Math.max(0, window.scrollY || 0);
+        return;
+      }
+      const y = Math.max(0, window.scrollY || 0);
+      if (y <= 80) {
+        siteHeader.classList.remove("header-hidden");
+        lastScrollY = y;
+        return;
+      }
+      if (Math.abs(y - lastScrollY) < 6) return;
+      if (y > lastScrollY) {
+        siteHeader.classList.add("header-hidden");
+      } else {
+        siteHeader.classList.remove("header-hidden");
+      }
+      lastScrollY = y;
+    }
+    window.addEventListener("scroll", updateMobileHeader, { passive: true });
+    window.addEventListener("resize", updateMobileHeader, { passive: true });
 
     setSegment(activeSegment);
     updateCountdown();
