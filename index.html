@@ -3690,17 +3690,86 @@ const hotelPhotos = {
     function dockAllDirections() {
       return jobs.flatMap(job => job.directions.filter(d => !d.premiumOnly || activeSegment === "premium").map(d => ({ jobId: job.id, dir: d })));
     }
+    let dockAnimTl = null;
     function dockCycleDirection(step) {
       const list = dockAllDirections();
       const curId = currentDirection().id;
       const idx = list.findIndex(x => x.dir.id === curId);
       const next = list[(idx + step + list.length) % list.length];
-      activeJob = next.jobId;
-      activeDirFilter = next.dir.id;
-      activeDirection = next.dir.id;
-      updateUrl();
-      renderChoice();
-      updateDockVisibility();
+      const dirSign = step >= 0 ? 1 : -1;
+
+      const swapAndAnimateIn = () => {
+        activeJob = next.jobId;
+        activeDirFilter = next.dir.id;
+        activeDirection = next.dir.id;
+        updateUrl();
+        renderChoice(false);
+        updateDockVisibility();
+
+        if (!hasGsap || prefersReducedMotion()) return;
+        const dockName = $("#dockDirName");
+        const feature = document.querySelector("#directionContent .direction-feature");
+        const subtitle = $("#hotelSubtitle");
+        const visibleCards = [...document.querySelectorAll(".hotel-flex-grid .hotel-card")].filter(c => c.dataset.hidden !== "true");
+        const targets = [dockName, feature, subtitle, ...visibleCards].filter(Boolean);
+
+        lockCssTransition(targets);
+        const tl = window.gsap.timeline({
+          defaults: { ease: "power3.out", force3D: true },
+          onComplete: () => {
+            unlockCssTransition(targets);
+            refreshScrollTriggers();
+          }
+        });
+        if (dockName) {
+          tl.fromTo(dockName, { x: dirSign * 18, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.34, clearProps: "transform,opacity,visibility" }, 0);
+        }
+        if (feature) {
+          tl.fromTo(feature, { x: dirSign * 26, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.48, clearProps: "transform,opacity,visibility" }, 0);
+        }
+        if (subtitle) {
+          tl.fromTo(subtitle, { x: dirSign * 14, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.38, clearProps: "transform,opacity,visibility" }, 0.04);
+        }
+        if (visibleCards.length) {
+          tl.fromTo(
+            visibleCards,
+            { x: dirSign * 34, autoAlpha: 0, scale: 0.97 },
+            { x: 0, autoAlpha: 1, scale: 1, duration: 0.52, stagger: 0.06, clearProps: "transform,opacity,visibility" },
+            0.04
+          );
+        }
+        dockAnimTl = tl;
+      };
+
+      if (dockAnimTl) {
+        dockAnimTl.kill();
+        dockAnimTl = null;
+      }
+
+      if (!hasGsap || prefersReducedMotion()) {
+        swapAndAnimateIn();
+        return;
+      }
+
+      const oldVisibleCards = [...document.querySelectorAll(".hotel-flex-grid .hotel-card")].filter(c => c.dataset.hidden !== "true");
+      const oldFeature = document.querySelector("#directionContent .direction-feature");
+      const oldDockName = $("#dockDirName");
+      const outTargets = [oldDockName, oldFeature, ...oldVisibleCards].filter(Boolean);
+      lockCssTransition(outTargets);
+
+      dockAnimTl = window.gsap.timeline({
+        defaults: { ease: "power2.in", force3D: true },
+        onComplete: swapAndAnimateIn
+      });
+      if (oldDockName) {
+        dockAnimTl.to(oldDockName, { x: -dirSign * 14, autoAlpha: 0, duration: 0.14 }, 0);
+      }
+      if (oldFeature) {
+        dockAnimTl.to(oldFeature, { x: -dirSign * 20, autoAlpha: 0, duration: 0.16 }, 0);
+      }
+      if (oldVisibleCards.length) {
+        dockAnimTl.to(oldVisibleCards, { x: -dirSign * 24, autoAlpha: 0, scale: 0.98, duration: 0.16, stagger: 0.02 }, 0);
+      }
     }
     function renderDock() {
       if (!$("#dockDirName")) return;
