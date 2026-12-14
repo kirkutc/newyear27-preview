@@ -37,6 +37,7 @@
 
     *, *::before, *::after { box-sizing: border-box; }
     ::selection { background: rgba(255, 153, 0, .24); color: var(--ot-ink); }
+    .gsap-animating { transition: none !important; }
     html { scroll-behavior: smooth; scroll-padding-top: 92px; }
     body {
       margin: 0;
@@ -2832,7 +2833,15 @@ const segmentCopy = {
       if (window.Flip) plugins.push(window.Flip);
       if (window.ScrollTrigger) plugins.push(window.ScrollTrigger);
       if (plugins.length) window.gsap.registerPlugin(...plugins);
+      if (window.ScrollTrigger) window.ScrollTrigger.config({ ignoreMobileResize: true });
     }
+    const lockCssTransition = (els) => {
+      (Array.isArray(els) ? els : [els]).forEach(el => el && el.classList && el.classList.add("gsap-animating"));
+    };
+    const unlockCssTransition = (els) => {
+      const list = Array.isArray(els) ? els : [els];
+      requestAnimationFrame(() => list.forEach(el => el && el.classList && el.classList.remove("gsap-animating")));
+    };
     const refreshScrollTriggers = () => {
       if (hasScrollTrigger) window.ScrollTrigger.refresh();
     };
@@ -3574,6 +3583,7 @@ const hotelPhotos = {
       }
 
       if (canAnimate && isDesktopOrTablet) {
+        lockCssTransition(cards);
         const state = window.Flip.getState(cards);
         cards.forEach(card => {
           const show = matchesFilter(card);
@@ -3581,21 +3591,22 @@ const hotelPhotos = {
           card.dataset.hidden = show ? "false" : "true";
         });
         window.Flip.from(state, {
-          duration: 0.55,
-          ease: "power2.inOut",
+          duration: 0.65,
+          ease: "power3.inOut",
           scale: true,
           absolute: true,
-          stagger: 0.035,
+          stagger: 0.04,
           onEnter: elements => window.gsap.fromTo(
             elements,
-            { opacity: 0, scale: 0.92 },
-            { opacity: 1, scale: 1, duration: 0.42, ease: "power2.out", overwrite: "auto" }
+            { opacity: 0, scale: 0.94 },
+            { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out", overwrite: "auto" }
           ),
-          onLeave: elements => window.gsap.to(elements, { opacity: 0, scale: 0.92, duration: 0.25 }),
+          onLeave: elements => window.gsap.to(elements, { opacity: 0, scale: 0.94, duration: 0.28, ease: "power2.in" }),
           onComplete: () => {
             cards.forEach(card => {
               window.gsap.set(card, { clearProps: "position,top,left,width,height,transform,opacity,visibility" });
             });
+            unlockCssTransition(cards);
             refreshScrollTriggers();
           }
         });
@@ -3607,10 +3618,15 @@ const hotelPhotos = {
         });
         if (canAnimate && !isDesktopOrTablet) {
           const visibleCards = cards.filter(c => c.dataset.hidden !== "true");
+          lockCssTransition(visibleCards);
           window.gsap.fromTo(
             visibleCards,
-            { autoAlpha: 0, x: 20 },
-            { autoAlpha: 1, x: 0, duration: 0.34, stagger: 0.05, ease: "power2.out", clearProps: "transform,opacity,visibility" }
+            { autoAlpha: 0, x: 18 },
+            {
+              autoAlpha: 1, x: 0, duration: 0.48, stagger: 0.055, ease: "power3.out", force3D: true,
+              clearProps: "transform,opacity,visibility",
+              onComplete: () => unlockCssTransition(visibleCards)
+            }
           );
         }
         refreshScrollTriggers();
@@ -3638,10 +3654,15 @@ const hotelPhotos = {
       if (animate && hasGsap && !prefersReducedMotion()) {
         const visibleCards = [...document.querySelectorAll(".hotel-flex-grid .hotel-card")].filter(c => c.dataset.hidden !== "true");
         if (visibleCards.length) {
+          lockCssTransition(visibleCards);
           window.gsap.fromTo(
             visibleCards,
             { autoAlpha: 0, y: 16 },
-            { autoAlpha: 1, y: 0, duration: 0.38, stagger: 0.045, ease: "power2.out", clearProps: "transform,opacity,visibility" }
+            {
+              autoAlpha: 1, y: 0, duration: 0.52, stagger: 0.055, ease: "power3.out", force3D: true,
+              clearProps: "transform,opacity,visibility",
+              onComplete: () => unlockCssTransition(visibleCards)
+            }
           );
         }
       }
@@ -3844,20 +3865,25 @@ const hotelPhotos = {
       if (!hasGsap) return;
       const mm = window.gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const heroTl = window.gsap.timeline({ defaults: { ease: "power3.out" } });
+        const heroItems = window.gsap.utils.toArray(".hero-content h1, .hero-lead, .hero-actions, .hero-trust, .hero-visual, .hero-countdown-float, .hero-photo-badge");
+        lockCssTransition(heroItems);
+        const heroTl = window.gsap.timeline({
+          defaults: { ease: "power3.out", force3D: true },
+          onComplete: () => unlockCssTransition(heroItems)
+        });
         heroTl
           .from(".hero-content h1, .hero-lead, .hero-actions, .hero-trust", {
-            y: 22, autoAlpha: 0, duration: 0.62, stagger: 0.08, clearProps: "transform,opacity,visibility"
+            y: 18, autoAlpha: 0, duration: 0.78, stagger: 0.09, clearProps: "transform,opacity,visibility"
           })
           .from(".hero-visual", {
-            scale: 0.96, autoAlpha: 0, duration: 0.7, clearProps: "transform,opacity,visibility"
-          }, "-=0.45")
+            scale: 0.97, autoAlpha: 0, duration: 0.85, clearProps: "transform,opacity,visibility"
+          }, "-=0.58")
           .from(".hero-countdown-float", {
-            y: -14, autoAlpha: 0, duration: 0.48, ease: "back.out(1.25)", clearProps: "transform,opacity,visibility"
-          }, "-=0.38")
+            y: -12, autoAlpha: 0, duration: 0.62, ease: "power3.out", clearProps: "transform,opacity,visibility"
+          }, "-=0.48")
           .from(".hero-photo-badge", {
-            y: 16, autoAlpha: 0, duration: 0.48, ease: "power2.out", clearProps: "transform,opacity,visibility"
-          }, "-=0.36");
+            y: 14, autoAlpha: 0, duration: 0.62, ease: "power3.out", clearProps: "transform,opacity,visibility"
+          }, "-=0.46");
 
         if (!hasScrollTrigger) return;
 
@@ -3867,11 +3893,12 @@ const hotelPhotos = {
             yPercent: 5,
             scale: 1.08,
             ease: "none",
+            force3D: true,
             scrollTrigger: {
               trigger: "#heroSection",
               start: "top top",
               end: "bottom top",
-              scrub: 0.7
+              scrub: 1.1
             }
           }
         );
@@ -3879,12 +3906,15 @@ const hotelPhotos = {
         const reveal = (targets, trigger, vars = {}) => {
           const els = window.gsap.utils.toArray(targets);
           if (!els.length) return;
+          lockCssTransition(els);
           window.gsap.from(els, {
-            y: 24,
+            y: 18,
             autoAlpha: 0,
-            duration: 0.58,
-            ease: "power2.out",
+            duration: 0.85,
+            ease: "power3.out",
+            force3D: true,
             clearProps: "transform,opacity,visibility",
+            onComplete: () => unlockCssTransition(els),
             scrollTrigger: {
               trigger: trigger || els[0],
               start: "top 88%",
@@ -3895,15 +3925,15 @@ const hotelPhotos = {
         };
 
         reveal("#forecast .section-head", "#forecast");
-        reveal("#forecast .bento-card", ".forecast-bento", { stagger: 0.09, y: 28 });
+        reveal("#forecast .bento-card", ".forecast-bento", { stagger: 0.1, y: 20 });
         reveal("#choice .choice-deck .section-head", "#choice");
-        reveal("#jobsNav .job-card", "#jobsNav", { stagger: 0.07, y: 22 });
+        reveal("#jobsNav .job-card", "#jobsNav", { stagger: 0.08, y: 18 });
         reveal("#budget .value-intro", "#budget");
-        reveal("#budget .value-card", ".value-bento", { stagger: 0.08, y: 24 });
-        reveal("#expert .expert-card", "#expert", { y: 26, scale: 0.98, duration: 0.64 });
+        reveal("#budget .value-card", ".value-bento", { stagger: 0.09, y: 18 });
+        reveal("#expert .expert-card", "#expert", { y: 20, scale: 0.985, duration: 0.88 });
         reveal("#faq .faq-intro", "#faq");
-        reveal("#faq .faq-item", ".faq-list", { stagger: 0.055, y: 16, duration: 0.45 });
-        reveal(".final-cta-inner", ".final-cta", { y: 24, duration: 0.62 });
+        reveal("#faq .faq-item", ".faq-list", { stagger: 0.065, y: 14, duration: 0.65 });
+        reveal(".final-cta-inner", ".final-cta", { y: 20, duration: 0.85 });
       });
     }
 
