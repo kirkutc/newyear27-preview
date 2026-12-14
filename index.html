@@ -2895,11 +2895,20 @@ const segmentCopy = {
           <span class="job-desc">${job.short}</span>
         </button>`).join("");
       document.querySelectorAll(".job-card").forEach(button => button.addEventListener("click", () => {
-        activeJob = button.dataset.job;
-        activeDirFilter = "all";
-        activeDirection = "";
-        updateUrl();
-        renderChoice(true);
+        const nextJob = button.dataset.job;
+        if (nextJob === activeJob) return;
+        const prevIdx = jobs.findIndex(j => j.id === activeJob);
+        const nextIdx = jobs.findIndex(j => j.id === nextJob);
+        const dirSign = nextIdx >= prevIdx ? 1 : -1;
+        document.querySelectorAll(".job-card").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.job === nextJob)));
+        animateChoiceTransition(dirSign, () => {
+          activeJob = nextJob;
+          activeDirFilter = "all";
+          activeDirection = "";
+          updateUrl();
+          renderChoice(false);
+          updateDockVisibility();
+        }, { includeHeader: true, includeHotels: true, includeDock: true });
       }));
     }
 
@@ -2925,13 +2934,28 @@ const segmentCopy = {
       document.querySelectorAll(".direction-tab").forEach(button => button.addEventListener("click", () => {
         const nextFilter = button.dataset.direction;
         if (nextFilter === activeDirFilter) return;
+        const tabIds = [...document.querySelectorAll(".direction-tab")].map(b => b.dataset.direction);
+        const prevIdx = tabIds.indexOf(activeDirFilter);
+        const nextIdx = tabIds.indexOf(nextFilter);
+        const dirSign = nextIdx >= prevIdx ? 1 : -1;
         activeDirFilter = nextFilter;
         if (nextFilter !== "all") activeDirection = nextFilter;
         updateDirectionTabStates();
         updateUrl();
-        renderDirection(true);
-        applyHotelFilter(activeDirFilter, true);
-        renderDock();
+        const isDesktopOrTablet = window.innerWidth > 600;
+        if (isDesktopOrTablet) {
+          applyHotelFilter(activeDirFilter, true);
+          animateChoiceTransition(dirSign, () => {
+            renderDirection(false);
+            renderDock();
+          }, { includeHeader: false, includeHotels: false, includeDock: true });
+        } else {
+          animateChoiceTransition(dirSign, () => {
+            renderDirection(false);
+            applyHotelFilter(activeDirFilter, false);
+            renderDock();
+          }, { includeHeader: false, includeHotels: true, includeDock: true });
+        }
       }));
     }
 
@@ -3690,28 +3714,22 @@ const hotelPhotos = {
     function dockAllDirections() {
       return jobs.flatMap(job => job.directions.filter(d => !d.premiumOnly || activeSegment === "premium").map(d => ({ jobId: job.id, dir: d })));
     }
-    let dockAnimTl = null;
-    function dockCycleDirection(step) {
-      const list = dockAllDirections();
-      const curId = currentDirection().id;
-      const idx = list.findIndex(x => x.dir.id === curId);
-      const next = list[(idx + step + list.length) % list.length];
-      const dirSign = step >= 0 ? 1 : -1;
+    let choiceAnimTl = null;
+    function animateChoiceTransition(dirSign, swapFn, opts = {}) {
+      const { includeHeader = false, includeHotels = true, includeDock = true } = opts;
 
-      const swapAndAnimateIn = () => {
-        activeJob = next.jobId;
-        activeDirFilter = next.dir.id;
-        activeDirection = next.dir.id;
-        updateUrl();
-        renderChoice(false);
-        updateDockVisibility();
-
+      const runSwapAndIn = () => {
+        swapFn();
         if (!hasGsap || prefersReducedMotion()) return;
-        const dockName = $("#dockDirName");
+        const dockName = includeDock ? $("#dockDirName") : null;
+        const headerEls = includeHeader ? [$("#jobTitle"), $("#jobLead")].filter(Boolean) : [];
         const feature = document.querySelector("#directionContent .direction-feature");
         const subtitle = $("#hotelSubtitle");
-        const visibleCards = [...document.querySelectorAll(".hotel-flex-grid .hotel-card")].filter(c => c.dataset.hidden !== "true");
-        const targets = [dockName, feature, subtitle, ...visibleCards].filter(Boolean);
+        const visibleCards = includeHotels
+          ? [...document.querySelectorAll(".hotel-flex-grid .hotel-card")].filter(c => c.dataset.hidden !== "true")
+          : [];
+        const targets = [dockName, ...headerEls, feature, subtitle, ...visibleCards].filter(Boolean);
+        if (!targets.length) return;
 
         lockCssTransition(targets);
         const tl = window.gsap.timeline({
@@ -3722,7 +3740,10 @@ const hotelPhotos = {
           }
         });
         if (dockName) {
-          tl.fromTo(dockName, { x: dirSign * 18, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.34, clearProps: "transform,opacity,visibility" }, 0);
+          tl.fromTo(dockName, { x: dirSign * 16, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.34, clearProps: "transform,opacity,visibility" }, 0);
+        }
+        if (headerEls.length) {
+          tl.fromTo(headerEls, { x: dirSign * 20, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.44, stagger: 0.04, clearProps: "transform,opacity,visibility" }, 0);
         }
         if (feature) {
           tl.fromTo(feature, { x: dirSign * 26, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.48, clearProps: "transform,opacity,visibility" }, 0);
@@ -3733,43 +3754,73 @@ const hotelPhotos = {
         if (visibleCards.length) {
           tl.fromTo(
             visibleCards,
-            { x: dirSign * 34, autoAlpha: 0, scale: 0.97 },
-            { x: 0, autoAlpha: 1, scale: 1, duration: 0.52, stagger: 0.06, clearProps: "transform,opacity,visibility" },
+            { x: dirSign * 32, autoAlpha: 0, scale: 0.97 },
+            { x: 0, autoAlpha: 1, scale: 1, duration: 0.52, stagger: 0.055, clearProps: "transform,opacity,visibility" },
             0.04
           );
         }
-        dockAnimTl = tl;
+        choiceAnimTl = tl;
       };
 
-      if (dockAnimTl) {
-        dockAnimTl.kill();
-        dockAnimTl = null;
+      if (choiceAnimTl) {
+        choiceAnimTl.kill();
+        choiceAnimTl = null;
       }
 
       if (!hasGsap || prefersReducedMotion()) {
-        swapAndAnimateIn();
+        runSwapAndIn();
         return;
       }
 
-      const oldVisibleCards = [...document.querySelectorAll(".hotel-flex-grid .hotel-card")].filter(c => c.dataset.hidden !== "true");
+      const oldDockName = includeDock ? $("#dockDirName") : null;
+      const oldHeader = includeHeader ? [$("#jobTitle"), $("#jobLead")].filter(Boolean) : [];
       const oldFeature = document.querySelector("#directionContent .direction-feature");
-      const oldDockName = $("#dockDirName");
-      const outTargets = [oldDockName, oldFeature, ...oldVisibleCards].filter(Boolean);
+      const oldSubtitle = $("#hotelSubtitle");
+      const oldCards = includeHotels
+        ? [...document.querySelectorAll(".hotel-flex-grid .hotel-card")].filter(c => c.dataset.hidden !== "true")
+        : [];
+      const outTargets = [oldDockName, ...oldHeader, oldFeature, oldSubtitle, ...oldCards].filter(Boolean);
+      if (!outTargets.length) {
+        runSwapAndIn();
+        return;
+      }
       lockCssTransition(outTargets);
 
-      dockAnimTl = window.gsap.timeline({
+      choiceAnimTl = window.gsap.timeline({
         defaults: { ease: "power2.in", force3D: true },
-        onComplete: swapAndAnimateIn
+        onComplete: runSwapAndIn
       });
       if (oldDockName) {
-        dockAnimTl.to(oldDockName, { x: -dirSign * 14, autoAlpha: 0, duration: 0.14 }, 0);
+        choiceAnimTl.to(oldDockName, { x: -dirSign * 14, autoAlpha: 0, duration: 0.13 }, 0);
+      }
+      if (oldHeader.length) {
+        choiceAnimTl.to(oldHeader, { x: -dirSign * 16, autoAlpha: 0, duration: 0.13 }, 0);
       }
       if (oldFeature) {
-        dockAnimTl.to(oldFeature, { x: -dirSign * 20, autoAlpha: 0, duration: 0.16 }, 0);
+        choiceAnimTl.to(oldFeature, { x: -dirSign * 20, autoAlpha: 0, duration: 0.14 }, 0);
       }
-      if (oldVisibleCards.length) {
-        dockAnimTl.to(oldVisibleCards, { x: -dirSign * 24, autoAlpha: 0, scale: 0.98, duration: 0.16, stagger: 0.02 }, 0);
+      if (oldSubtitle) {
+        choiceAnimTl.to(oldSubtitle, { x: -dirSign * 10, autoAlpha: 0, duration: 0.12 }, 0);
       }
+      if (oldCards.length) {
+        choiceAnimTl.to(oldCards, { x: -dirSign * 22, autoAlpha: 0, scale: 0.98, duration: 0.14, stagger: 0.015 }, 0);
+      }
+    }
+
+    function dockCycleDirection(step) {
+      const list = dockAllDirections();
+      const curId = currentDirection().id;
+      const idx = list.findIndex(x => x.dir.id === curId);
+      const next = list[(idx + step + list.length) % list.length];
+      const dirSign = step >= 0 ? 1 : -1;
+      animateChoiceTransition(dirSign, () => {
+        activeJob = next.jobId;
+        activeDirFilter = next.dir.id;
+        activeDirection = next.dir.id;
+        updateUrl();
+        renderChoice(false);
+        updateDockVisibility();
+      }, { includeHeader: true, includeHotels: true, includeDock: true });
     }
     function renderDock() {
       if (!$("#dockDirName")) return;
@@ -3838,14 +3889,28 @@ const hotelPhotos = {
 
     function setSegment(segment, animate = true) {
       if (!validSegments.includes(segment)) return;
-      activeSegment = segment;
-      document.body.dataset.segment = segment;
-      renderSegmentControls();
-      renderHeroSegment();
-      renderChoice(animate);
-      renderExpert();
-      updateUrl();
-      updateDockVisibility();
+      if (animate && segment === activeSegment) return;
+      const prevIdx = validSegments.indexOf(activeSegment);
+      const nextIdx = validSegments.indexOf(segment);
+      const dirSign = nextIdx >= prevIdx ? 1 : -1;
+
+      const applySeg = () => {
+        activeSegment = segment;
+        document.body.dataset.segment = segment;
+        renderSegmentControls();
+        renderHeroSegment();
+        renderChoice(false);
+        renderExpert();
+        updateUrl();
+        updateDockVisibility();
+      };
+
+      if (!animate) {
+        applySeg();
+        return;
+      }
+      document.querySelectorAll(".segment-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.segment === segment)));
+      animateChoiceTransition(dirSign, applySeg, { includeHeader: false, includeHotels: true, includeDock: true });
     }
 
     function updateCountdown() {
