@@ -173,66 +173,85 @@
     }
     .hero-content { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
     .hero-content h1 {
-      margin-bottom: 16px; color: var(--ot-ink);
-      font-size: clamp(42px, 4.9vw, 68px); line-height: 0.98; letter-spacing: -0.04em;
+      margin-bottom: 18px; color: var(--ot-ink);
+      font-size: clamp(46px, 5.2vw, 72px); line-height: 0.96; letter-spacing: -0.04em;
     }
     .hero-content h1 span { display: block; color: var(--ot-orange); }
     .hero-lead {
-      max-width: 540px; margin: 0 0 24px; color: var(--ot-ink-2);
+      max-width: 520px; margin: 0 0 28px; color: var(--ot-ink-2);
       font-size: 18px; line-height: 1.6;
     }
 
-    /* Prominent Festive Countdown */
-    .hero-countdown-card {
-      width: 100%; max-width: 470px; margin-bottom: 24px; padding: 18px 20px;
-      border-radius: 22px; border: 1.5px solid var(--ot-gold-border);
-      background: var(--ot-surface);
-      box-shadow: 0 14px 36px rgba(20, 22, 26, .08), 0 4px 12px rgba(20, 22, 26, .04);
-    }
-    .countdown-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 14px;
-    }
-    .countdown-title {
-      display: inline-flex; align-items: center; gap: 8px;
-      color: var(--ot-ink); font-size: 14px; font-weight: 800;
-    }
-    .countdown-title .ico { color: var(--ot-orange-hover); }
-    .countdown-date-pill {
-      display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 100px;
-      background: var(--ot-gold-soft); border: 1px solid var(--ot-gold-border);
-      color: #8A5200; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
-    }
-    .countdown-units { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .countdown-box {
-      padding: 12px 10px; border-radius: 14px;
-      background: #FFF8EB; border: 1px solid #FFE2B3;
-      text-align: center;
-    }
-    .countdown-box strong {
-      display: block; color: var(--ot-ink); font-size: 34px; font-weight: 800;
-      line-height: 1.05; letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
-    }
-    .countdown-box span {
-      display: block; margin-top: 2px; color: #8A5200; font-size: 12px; font-weight: 700;
-    }
-
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
     .hero-trust {
       display: inline-flex; align-items: center; gap: 8px;
       color: var(--ot-muted); font-size: 13px; font-weight: 700;
     }
     .hero-trust .ico { color: var(--ot-orange-hover); flex: 0 0 auto; }
 
-    /* Bright Un-darkened Photo Frame */
+    /* Bright Un-darkened Photo Frame + Floating Festive Countdown */
     .hero-visual {
-      position: relative; min-height: 510px; border-radius: var(--ot-radius-l); overflow: hidden;
+      position: relative; min-height: 500px; border-radius: var(--ot-radius-l); overflow: hidden;
       background: #E8F3F8;
       box-shadow: 0 24px 60px rgba(20, 22, 26, .12), 0 8px 24px rgba(20, 22, 26, .06);
     }
     .hero-visual img {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%;
     }
+    .hero-countdown-float {
+      position: absolute; top: 18px; right: 18px; max-width: calc(100% - 36px);
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 12px 8px 8px; border-radius: 18px;
+      background: rgba(255, 255, 255, .94); border: 1px solid rgba(255, 255, 255, .96);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(20, 22, 26, .14);
+    }
+    .countdown-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: 12px;
+      background: var(--ot-orange); color: var(--ot-ink);
+      font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+    .countdown-inline-units {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .cd-chip {
+      display: inline-flex; align-items: baseline; gap: 3px;
+      padding: 5px 9px; border-radius: 10px; background: #FFF6E5;
+    }
+    .cd-chip strong { color: var(--ot-ink); font-size: 19px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+    .cd-chip small { color: #8A5200; font-size: 11px; font-weight: 800; }
+    .cd-sep { color: #C79A52; font-size: 14px; font-weight: 800; }
+
+    /* Non-intrusive Scroll-Revealed Floating Pill (Desktop) */
+    .floating-timer {
+      position: fixed; right: 20px; bottom: 20px; z-index: 55;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 10px 8px 14px; border-radius: 100px;
+      background: rgba(255, 255, 255, .96); border: 1px solid var(--ot-gold-border);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 14px 36px rgba(20, 22, 26, .14);
+      color: var(--ot-ink); font-size: 13px; font-weight: 700;
+      opacity: 0; transform: translateY(14px); pointer-events: none;
+      transition: opacity .26s var(--ot-ease), transform .26s var(--ot-ease);
+    }
+    .floating-timer.is-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .floating-timer-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: inherit; text-decoration: none; white-space: nowrap;
+    }
+    .floating-timer-link .ico { color: var(--ot-orange-hover); }
+    .floating-timer-val {
+      font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ot-ink);
+    }
+    .floating-timer-close {
+      display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+      border: 0; background: var(--ot-canvas); color: var(--ot-muted); cursor: pointer;
+      transition: background-color .18s var(--ot-ease), color .18s var(--ot-ease);
+    }
+    .floating-timer-close:hover { background: var(--ot-line); color: var(--ot-ink); }
+    .floating-timer-close .ico { width: 13px; height: 13px; }
     .hero-photo-badge {
       position: absolute; left: 18px; right: 18px; bottom: 18px;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 18px;
@@ -649,6 +668,7 @@
       .section { padding: 56px 0; }
       .section-head { grid-template-columns: 1fr; gap: 16px; margin-bottom: 28px; }
       .header-nav { display: none; }
+      .floating-timer { display: none; }
       .bento-span-7, .bento-span-5 { grid-column: span 12; }
       .bento-span-6 { flex-direction: column; min-height: auto; }
       .bento-span-6 .bento-photo { width: 100%; height: 210px; }
@@ -672,11 +692,13 @@
       .hero-grid { gap: 22px; }
       .hero-content h1 { font-size: 40px; margin-bottom: 12px; }
       .hero-lead { font-size: 15px; margin-bottom: 18px; }
-      .hero-countdown-card { padding: 14px 16px; border-radius: 18px; margin-bottom: 18px; }
-      .countdown-box strong { font-size: 28px; }
       .hero-actions { width: 100%; flex-direction: column; margin-bottom: 14px; }
       .hero-actions .btn { width: 100%; }
-      .hero-visual { min-height: 290px; border-radius: 22px; }
+      .hero-visual { min-height: 310px; border-radius: 22px; }
+      .hero-countdown-float { top: 12px; left: 12px; right: 12px; max-width: none; justify-content: space-between; padding: 6px 8px 6px 6px; border-radius: 14px; gap: 6px; }
+      .countdown-label { padding: 6px 9px; font-size: 11px; }
+      .cd-chip { padding: 4px 7px; }
+      .cd-chip strong { font-size: 16px; }
       .hero-photo-badge { left: 12px; right: 12px; bottom: 12px; padding: 12px 14px; gap: 8px 14px; }
       .hero-badge-divider { display: none; }
       .hero-badge-metric strong { font-size: 18px; }
@@ -776,24 +798,12 @@
   </header>
 
   <main id="top">
-    <section class="hero-wrap">
+    <section class="hero-wrap" id="heroSection">
       <div class="container">
         <div class="hero-grid">
           <div class="hero-content">
             <h1>Новый год.<span>Всё включено.</span></h1>
             <p class="hero-lead" id="heroLead">Пакетные туры и отели на новогодние даты: море вместо снега, гала-ужин без плиты и подробный путеводитель по направлениям.</p>
-
-            <div class="hero-countdown-card" id="heroCountdown" aria-label="Отсчёт до Нового года 2027">
-              <div class="countdown-head">
-                <span class="countdown-title"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>До Нового года 2027</span></span>
-                <span class="countdown-date-pill">01.01.2027</span>
-              </div>
-              <div class="countdown-units" id="countdownUnits">
-                <div class="countdown-box"><strong id="days">—</strong><span id="daysLabel">дней</span></div>
-                <div class="countdown-box"><strong id="hours">—</strong><span id="hoursLabel">часов</span></div>
-                <div class="countdown-box"><strong id="minutes">—</strong><span id="minutesLabel">минут</span></div>
-              </div>
-            </div>
 
             <div class="hero-actions">
               <a class="btn" href="#choice">Подобрать путешествие <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
@@ -804,6 +814,16 @@
 
           <div class="hero-visual">
             <img src="assets/images/phuquoc.jpg" alt="Солнечный пляж Фукуока с пальмами и бирюзовым морем" />
+            <div class="hero-countdown-float" id="heroCountdown" aria-label="Отсчёт до Нового года 2027">
+              <span class="countdown-label"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>До 2027</span></span>
+              <div class="countdown-inline-units" id="countdownUnits">
+                <span class="cd-chip"><strong id="days">—</strong><small id="daysLabel">дн</small></span>
+                <span class="cd-sep" aria-hidden="true">:</span>
+                <span class="cd-chip"><strong id="hours">—</strong><small id="hoursLabel">ч</small></span>
+                <span class="cd-sep" aria-hidden="true">:</span>
+                <span class="cd-chip"><strong id="minutes">—</strong><small id="minutesLabel">мин</small></span>
+              </div>
+            </div>
             <div class="hero-photo-badge" aria-label="Сводка подборки">
               <div class="hero-badge-metric">
                 <strong class="accent" id="heroStatMinPrice">—</strong>
@@ -1051,6 +1071,15 @@
       <div class="footer-credits">Фото направлений: <a href="https://commons.wikimedia.org/wiki/File:Phuket_Aerial.jpg" target="_blank" rel="noreferrer">Benny Ohinvanich</a>, <a href="https://commons.wikimedia.org/wiki/File:Nungwi_Beach_Zanzibar.jpg" target="_blank" rel="noreferrer">Nungwi Beach Zanzibar</a>, <a href="https://commons.wikimedia.org/wiki/File:Bangkok_Night_Wikimedia_Commons.jpg" target="_blank" rel="noreferrer">Bangkok Night</a>, <a href="https://commons.wikimedia.org/wiki/File:The_St._Regis_Sanya_Yalong_Bay_Resort_-_panoramio.jpg" target="_blank" rel="noreferrer">The St. Regis Sanya Yalong Bay Resort</a> / Wikimedia Commons.</div>
     </div>
   </footer>
+
+  <div class="floating-timer" id="floatingTimer" aria-label="До Нового года 2027">
+    <a class="floating-timer-link" href="#choice">
+      <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>До 2027</span>
+      <span class="floating-timer-val" id="floatTimerVal">—</span>
+    </a>
+    <button class="floating-timer-close" id="floatTimerClose" type="button" aria-label="Скрыть таймер"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>
 
   <div class="mobile-dock" id="mobileDock" aria-label="Быстрая навигация по подборке">
     <div class="dock-row">
@@ -3707,16 +3736,36 @@ const hotelPhotos = {
       const days = Math.floor(difference / 86400000);
       const hours = Math.floor(difference / 3600000) % 24;
       const minutes = Math.floor(difference / 60000) % 60;
+      const hPad = String(hours).padStart(2, "0");
+      const mPad = String(minutes).padStart(2, "0");
       if ($("#days")) $("#days").textContent = days;
       if ($("#daysLabel")) $("#daysLabel").textContent = pluralRu(days, "день", "дня", "дней");
-      if ($("#hours")) $("#hours").textContent = String(hours).padStart(2, "0");
-      if ($("#hoursLabel")) $("#hoursLabel").textContent = pluralRu(hours, "час", "часа", "часов");
-      if ($("#minutes")) $("#minutes").textContent = String(minutes).padStart(2, "0");
-      if ($("#minutesLabel")) $("#minutesLabel").textContent = pluralRu(minutes, "минута", "минуты", "минут");
-      if (difference === 0 && $("#countdownUnits")) {
-        $("#countdownUnits").innerHTML = "<strong>С Новым годом!</strong>";
+      if ($("#hours")) $("#hours").textContent = hPad;
+      if ($("#hoursLabel")) $("#hoursLabel").textContent = "ч";
+      if ($("#minutes")) $("#minutes").textContent = mPad;
+      if ($("#minutesLabel")) $("#minutesLabel").textContent = "мин";
+      if ($("#floatTimerVal")) $("#floatTimerVal").textContent = `${days} дн · ${hPad}:${mPad}`;
+      if (difference === 0) {
+        if ($("#countdownUnits")) $("#countdownUnits").innerHTML = "<strong>С Новым годом!</strong>";
+        if ($("#floatTimerVal")) $("#floatTimerVal").textContent = "С Новым годом!";
         window.clearInterval(window.countdownTimer);
       }
+    }
+
+    let floatTimerDismissed = false;
+    if ($("#floatTimerClose")) {
+      $("#floatTimerClose").addEventListener("click", () => {
+        floatTimerDismissed = true;
+        if ($("#floatingTimer")) $("#floatingTimer").classList.remove("is-visible");
+      });
+    }
+    if ("IntersectionObserver" in window && $("#heroSection") && $("#floatingTimer")) {
+      const heroObserver = new IntersectionObserver((entries) => {
+        if (floatTimerDismissed) return;
+        const heroVisible = entries[0]?.isIntersecting;
+        $("#floatingTimer").classList.toggle("is-visible", !heroVisible);
+      }, { threshold: 0.1 });
+      heroObserver.observe($("#heroSection"));
     }
 
     document.querySelectorAll("[data-jump-job]").forEach(btn => {
