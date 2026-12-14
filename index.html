@@ -1111,6 +1111,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script>
 const segmentCopy = {
       couples: {
@@ -2823,10 +2824,18 @@ const segmentCopy = {
     let activeDirection = params.get("direction") || "";
     const $ = selector => document.querySelector(selector);
 
+    const hasGsap = Boolean(window.gsap);
     const hasGsapFlip = Boolean(window.gsap && window.Flip);
-    if (hasGsapFlip) {
-      window.gsap.registerPlugin(window.Flip);
+    const hasScrollTrigger = Boolean(window.gsap && window.ScrollTrigger);
+    if (hasGsap) {
+      const plugins = [];
+      if (window.Flip) plugins.push(window.Flip);
+      if (window.ScrollTrigger) plugins.push(window.ScrollTrigger);
+      if (plugins.length) window.gsap.registerPlugin(...plugins);
     }
+    const refreshScrollTriggers = () => {
+      if (hasScrollTrigger) window.ScrollTrigger.refresh();
+    };
     const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rawDirParam = new URLSearchParams(window.location.search).get("direction");
     let activeDirFilter = !rawDirParam || rawDirParam === "all" ? "all" : rawDirParam;
@@ -2888,7 +2897,7 @@ const segmentCopy = {
         activeDirFilter = "all";
         activeDirection = "";
         updateUrl();
-        renderChoice();
+        renderChoice(true);
       }));
     }
 
@@ -3448,22 +3457,33 @@ const hotelPhotos = {
 
     function openLightbox(name, images, idx) {
       lightboxState = { name, images, idx };
-      renderLightboxSlide();
+      renderLightboxSlide(false);
       $("#photoLightbox").hidden = false;
+      if (hasGsap && !prefersReducedMotion()) {
+        window.gsap.fromTo(
+          "#photoLightbox .lightbox-panel",
+          { autoAlpha: 0, scale: 0.94, y: 14 },
+          { autoAlpha: 1, scale: 1, y: 0, duration: 0.28, ease: "power2.out", clearProps: "transform,opacity,visibility" }
+        );
+      }
     }
 
     function closeLightbox() {
       $("#photoLightbox").hidden = true;
     }
 
-    function renderLightboxSlide() {
+    function renderLightboxSlide(animate = true) {
       const total = lightboxState.images.length || 1;
       const idx = ((lightboxState.idx % total) + total) % total;
       lightboxState.idx = idx;
       $("#lightboxHotelName").textContent = lightboxState.name;
       $("#lightboxCaption").textContent = `Фото ${idx + 1} из ${total}`;
-      $("#lightboxImg").src = lightboxState.images[idx];
-      $("#lightboxImg").alt = `${lightboxState.name} — фотография ${idx + 1}`;
+      const img = $("#lightboxImg");
+      img.src = lightboxState.images[idx];
+      img.alt = `${lightboxState.name} — фотография ${idx + 1}`;
+      if (animate && hasGsap && !prefersReducedMotion()) {
+        window.gsap.fromTo(img, { autoAlpha: 0.3, scale: 0.98 }, { autoAlpha: 1, scale: 1, duration: 0.22, ease: "power2.out", clearProps: "transform,opacity,visibility" });
+      }
     }
 
     $("#lightboxClose").addEventListener("click", closeLightbox);
@@ -3576,6 +3596,7 @@ const hotelPhotos = {
             cards.forEach(card => {
               window.gsap.set(card, { clearProps: "position,top,left,width,height,transform,opacity,visibility" });
             });
+            refreshScrollTriggers();
           }
         });
       } else {
@@ -3588,17 +3609,18 @@ const hotelPhotos = {
           const visibleCards = cards.filter(c => c.dataset.hidden !== "true");
           window.gsap.fromTo(
             visibleCards,
-            { autoAlpha: 0, y: 10 },
-            { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.04, ease: "power2.out", clearProps: "transform,opacity,visibility" }
+            { autoAlpha: 0, x: 20 },
+            { autoAlpha: 1, x: 0, duration: 0.34, stagger: 0.05, ease: "power2.out", clearProps: "transform,opacity,visibility" }
           );
         }
+        refreshScrollTriggers();
       }
 
       if (!isDesktopOrTablet) grid.scrollLeft = 0;
       bindHotelCounter(matchedCount);
     }
 
-    function renderChoice() {
+    function renderChoice(animate = false) {
       const dirs = visibleDirections();
       if (activeDirFilter !== "all" && !dirs.some(direction => direction.id === activeDirFilter)) {
         activeDirFilter = "all";
@@ -3610,9 +3632,19 @@ const hotelPhotos = {
       $("#jobLead").textContent = currentJob().leads[activeSegment];
       renderJobsNav();
       renderDirectionTabs();
-      renderDirection(false);
+      renderDirection(animate);
       renderHotelPool();
       applyHotelFilter(activeDirFilter, false);
+      if (animate && hasGsap && !prefersReducedMotion()) {
+        const visibleCards = [...document.querySelectorAll(".hotel-flex-grid .hotel-card")].filter(c => c.dataset.hidden !== "true");
+        if (visibleCards.length) {
+          window.gsap.fromTo(
+            visibleCards,
+            { autoAlpha: 0, y: 16 },
+            { autoAlpha: 1, y: 0, duration: 0.38, stagger: 0.045, ease: "power2.out", clearProps: "transform,opacity,visibility" }
+          );
+        }
+      }
       renderDock();
     }
 
@@ -3721,13 +3753,13 @@ const hotelPhotos = {
       }
     }
 
-    function setSegment(segment) {
+    function setSegment(segment, animate = true) {
       if (!validSegments.includes(segment)) return;
       activeSegment = segment;
       document.body.dataset.segment = segment;
       renderSegmentControls();
       renderHeroSegment();
-      renderChoice();
+      renderChoice(animate);
       renderExpert();
       updateUrl();
       updateDockVisibility();
@@ -3808,9 +3840,77 @@ const hotelPhotos = {
     window.addEventListener("scroll", updateMobileHeader, { passive: true });
     window.addEventListener("resize", updateMobileHeader, { passive: true });
 
-    setSegment(activeSegment);
+    function initGsapAnimations() {
+      if (!hasGsap) return;
+      const mm = window.gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const heroTl = window.gsap.timeline({ defaults: { ease: "power3.out" } });
+        heroTl
+          .from(".hero-content h1, .hero-lead, .hero-actions, .hero-trust", {
+            y: 22, autoAlpha: 0, duration: 0.62, stagger: 0.08, clearProps: "transform,opacity,visibility"
+          })
+          .from(".hero-visual", {
+            scale: 0.96, autoAlpha: 0, duration: 0.7, clearProps: "transform,opacity,visibility"
+          }, "-=0.45")
+          .from(".hero-countdown-float", {
+            y: -14, autoAlpha: 0, duration: 0.48, ease: "back.out(1.25)", clearProps: "transform,opacity,visibility"
+          }, "-=0.38")
+          .from(".hero-photo-badge", {
+            y: 16, autoAlpha: 0, duration: 0.48, ease: "power2.out", clearProps: "transform,opacity,visibility"
+          }, "-=0.36");
+
+        if (!hasScrollTrigger) return;
+
+        window.gsap.fromTo(".hero-visual img",
+          { yPercent: -4, scale: 1.08 },
+          {
+            yPercent: 5,
+            scale: 1.08,
+            ease: "none",
+            scrollTrigger: {
+              trigger: "#heroSection",
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.7
+            }
+          }
+        );
+
+        const reveal = (targets, trigger, vars = {}) => {
+          const els = window.gsap.utils.toArray(targets);
+          if (!els.length) return;
+          window.gsap.from(els, {
+            y: 24,
+            autoAlpha: 0,
+            duration: 0.58,
+            ease: "power2.out",
+            clearProps: "transform,opacity,visibility",
+            scrollTrigger: {
+              trigger: trigger || els[0],
+              start: "top 88%",
+              once: true
+            },
+            ...vars
+          });
+        };
+
+        reveal("#forecast .section-head", "#forecast");
+        reveal("#forecast .bento-card", ".forecast-bento", { stagger: 0.09, y: 28 });
+        reveal("#choice .choice-deck .section-head", "#choice");
+        reveal("#jobsNav .job-card", "#jobsNav", { stagger: 0.07, y: 22 });
+        reveal("#budget .value-intro", "#budget");
+        reveal("#budget .value-card", ".value-bento", { stagger: 0.08, y: 24 });
+        reveal("#expert .expert-card", "#expert", { y: 26, scale: 0.98, duration: 0.64 });
+        reveal("#faq .faq-intro", "#faq");
+        reveal("#faq .faq-item", ".faq-list", { stagger: 0.055, y: 16, duration: 0.45 });
+        reveal(".final-cta-inner", ".final-cta", { y: 24, duration: 0.62 });
+      });
+    }
+
+    setSegment(activeSegment, false);
     updateCountdown();
     window.countdownTimer = window.setInterval(updateCountdown, 30000);
+    initGsapAnimations();
   </script>
 </body>
 </html>
