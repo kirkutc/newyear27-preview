@@ -164,41 +164,88 @@
     .header-right { display: flex; align-items: center; gap: 12px; }
     .header-cta { min-height: 40px; padding: 0 16px; border-radius: var(--ot-radius-s); font-size: 14px; }
 
-    /* Sunlit Hero */
+    /* Tour-Selling Sunlit Hero */
     .hero-wrap {
-      padding: 40px 0 56px;
+      padding: 28px 0 44px;
       background: var(--ot-canvas);
       border-bottom: 1px solid var(--ot-line);
     }
-    .hero-grid {
-      display: grid; grid-template-columns: 1.02fr 0.98fr; align-items: center; gap: 40px;
+    .hero-top {
+      display: grid; grid-template-columns: 1.25fr 0.75fr; align-items: end; gap: 32px;
+      margin-bottom: 24px;
     }
     .hero-content { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
     .hero-content h1 {
-      margin-bottom: 16px; color: var(--ot-ink);
-      font-size: clamp(44px, 4.8vw, 64px); line-height: 1.02; letter-spacing: -0.03em;
+      margin-bottom: 12px; color: var(--ot-ink);
+      font-size: clamp(42px, 4.8vw, 66px); line-height: 0.98; letter-spacing: -0.03em;
     }
-    .hero-content h1 span { display: block; color: var(--ot-orange-hover); }
+    .hero-content h1 span { color: var(--ot-orange-hover); }
     .hero-lead {
-      max-width: 512px; margin: 0 0 28px; color: var(--ot-ink-2);
-      font-size: 18px; line-height: 1.6;
+      max-width: 580px; margin: 0; color: var(--ot-ink-2);
+      font-size: 17px; line-height: 1.55;
     }
-
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .hero-top-cta {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
     .hero-trust {
       display: inline-flex; align-items: center; gap: 8px;
       color: var(--ot-muted); font-size: 13px; font-weight: 500;
     }
     .hero-trust .ico { color: var(--ot-orange-hover); flex: 0 0 auto; }
 
-    /* Bright Un-darkened Photo Frame + Floating Festive Countdown */
+    /* Hero Showcase: Panoramic Beach + 3 Live Tour Offers */
+    .hero-showcase {
+      display: grid; grid-template-columns: 1.48fr 0.92fr; gap: 16px; align-items: stretch;
+    }
     .hero-visual {
-      position: relative; min-height: 496px; border-radius: var(--ot-radius-l); overflow: hidden;
+      position: relative; min-height: 404px; border-radius: var(--ot-radius-l); overflow: hidden;
       background: #E8F3F8;
       box-shadow: 0 16px 40px rgba(31, 27, 22, .10);
     }
     .hero-visual img {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%;
+    }
+    .hero-deals {
+      display: flex; flex-direction: column; gap: 12px; min-width: 0;
+    }
+    .hero-deal {
+      display: flex; align-items: center; gap: 14px; flex: 1;
+      width: 100%; padding: 12px; border-radius: var(--ot-radius-m);
+      border: 1px solid var(--ot-line); background: var(--ot-surface);
+      box-shadow: var(--ot-shadow); text-align: left; cursor: pointer;
+      transition: border-color .2s var(--ot-ease), box-shadow .2s var(--ot-ease), background-color .2s var(--ot-ease);
+    }
+    .hero-deal:hover {
+      border-color: var(--ot-gold-border); background: #FFFFFF; box-shadow: var(--ot-shadow-hover);
+    }
+    .hero-deal-thumb {
+      width: 96px; height: 96px; flex: 0 0 96px; border-radius: 10px; overflow: hidden;
+      background: var(--ot-canvas);
+    }
+    .hero-deal-thumb img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .4s var(--ot-ease);
+    }
+    .hero-deal:hover .hero-deal-thumb img { transform: scale(1.05); }
+    .hero-deal-body { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .hero-deal-title {
+      font-size: 17px; font-weight: 600; color: var(--ot-ink); line-height: 1.2;
+    }
+    .hero-deal-meta {
+      font-size: 13px; color: var(--ot-muted); line-height: 1.35;
+    }
+    .hero-deal-price {
+      margin-top: 4px; font-size: 18px; font-weight: 700; color: #B86100;
+      font-variant-numeric: tabular-nums; line-height: 1.1;
+    }
+    .hero-deal-arrow {
+      display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px;
+      border-radius: 10px; background: var(--ot-canvas); color: var(--ot-ink);
+      transition: background-color .2s var(--ot-ease), transform .2s var(--ot-ease);
+    }
+    .hero-deal:hover .hero-deal-arrow {
+      background: var(--ot-orange); transform: translateX(2px);
     }
     .hero-countdown-float {
       position: absolute; top: 16px; right: 16px; max-width: calc(100% - 32px);
@@ -647,8 +694,15 @@
     .mobile-dock { display: none; }
 
     @media (max-width: 1080px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .hero-top { grid-template-columns: 1fr; gap: 20px; }
+      .hero-top-cta { align-items: flex-start; }
+      .hero-actions { justify-content: flex-start; }
+      .hero-showcase { grid-template-columns: 1fr; }
       .hero-visual { min-height: 360px; }
+      .hero-deals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hero-deal { flex-direction: column; align-items: stretch; gap: 10px; }
+      .hero-deal-thumb { width: 100%; height: 112px; flex: 0 0 auto; }
+      .hero-deal-arrow { display: none; }
       .bento-span-7, .bento-span-5 { grid-column: span 6; }
       .bento-span-6 { grid-column: span 12; }
       .jobs-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -685,20 +739,33 @@
       .logo img { width: 132px; }
       .header-cta { min-height: 38px; padding: 0 14px; font-size: 12px; }
 
-      .hero-wrap { padding: 20px 0 32px; }
-      .hero-grid { gap: 22px; }
-      .hero-content h1 { font-size: 40px; margin-bottom: 12px; }
-      .hero-lead { font-size: 15px; margin-bottom: 18px; }
-      .hero-actions { width: 100%; flex-direction: column; margin-bottom: 14px; }
+      .hero-wrap { padding: 16px 0 28px; }
+      .hero-top { gap: 16px; margin-bottom: 16px; }
+      .hero-content h1 { font-size: 36px; margin-bottom: 10px; }
+      .hero-lead { font-size: 15px; }
+      .hero-top-cta { width: 100%; gap: 10px; }
+      .hero-actions { width: 100%; flex-direction: column; }
       .hero-actions .btn { width: 100%; }
-      .hero-visual { min-height: 310px; border-radius: 22px; }
-      .hero-countdown-float { top: 12px; left: 12px; right: 12px; max-width: none; justify-content: space-between; padding: 6px 8px 6px 6px; border-radius: 14px; gap: 6px; }
-      .countdown-label { padding: 6px 9px; font-size: 11px; }
-      .cd-chip { padding: 4px 7px; }
+      .hero-visual { min-height: 270px; border-radius: 16px; }
+      .hero-countdown-float { top: 12px; left: 12px; right: 12px; max-width: none; justify-content: space-between; padding: 6px 8px 6px 6px; border-radius: 10px; gap: 6px; }
+      .countdown-label { padding: 6px 8px; font-size: 11px; }
+      .cd-chip { padding: 4px 6px; }
       .cd-chip strong { font-size: 16px; }
-      .hero-photo-badge { left: 12px; right: 12px; bottom: 12px; padding: 12px 14px; gap: 8px 14px; }
+      .hero-photo-badge { left: 12px; right: 12px; bottom: 12px; padding: 10px 12px; gap: 8px 12px; }
       .hero-badge-divider { display: none; }
       .hero-badge-metric strong { font-size: 18px; }
+      .hero-deals {
+        display: flex; flex-direction: row; flex-wrap: nowrap; gap: 10px;
+        overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px;
+      }
+      .hero-deals::-webkit-scrollbar { display: none; }
+      .hero-deal {
+        flex: 0 0 78%; flex-direction: row; align-items: center; gap: 12px;
+        padding: 10px; scroll-snap-align: start;
+      }
+      .hero-deal-thumb { width: 72px; height: 72px; flex: 0 0 72px; }
+      .hero-deal-title { font-size: 15px; }
+      .hero-deal-price { font-size: 16px; }
       .hotel-segments { width: 100%; flex-direction: column; align-items: stretch; gap: 8px; }
       .segment-control { display: grid; width: 100%; }
       .segment-btn { padding: 0 8px; font-size: 13px; }
@@ -797,18 +864,21 @@
   <main id="top">
     <section class="hero-wrap" id="heroSection">
       <div class="container">
-        <div class="hero-grid">
+        <div class="hero-top">
           <div class="hero-content">
-            <h1>Новый год.<span>Всё включено.</span></h1>
+            <h1>Новый год у моря.<br><span>Всё включено.</span></h1>
             <p class="hero-lead" id="heroLead">Пакетные туры и отели на новогодние даты: море вместо снега, гала-ужин без плиты и подробный путеводитель по направлениям.</p>
-
+          </div>
+          <div class="hero-top-cta">
             <div class="hero-actions">
-              <a class="btn" href="#choice">Подобрать путешествие <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
+              <a class="btn" href="#choice">Подобрать тур <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></a>
               <a class="btn btn-secondary" href="#forecast">Сравнить погоду</a>
             </div>
-            <div class="hero-trust"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Реальные тарифы с перелётом, проверенные 14.12.2026</span></div>
+            <div class="hero-trust"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Реальные тарифы с перелётом · проверено 14.12.2026</span></div>
           </div>
+        </div>
 
+        <div class="hero-showcase">
           <div class="hero-visual">
             <img src="assets/images/phuquoc.jpg" alt="Солнечный пляж Фукуока с пальмами и бирюзовым морем" />
             <div class="hero-countdown-float" id="heroCountdown" aria-label="Отсчёт до Нового года 2027">
@@ -829,9 +899,41 @@
               <span class="hero-badge-divider" aria-hidden="true"></span>
               <div class="hero-badge-metric">
                 <strong id="heroStatSummary">—</strong>
-                <span>В 4 сценариях · 14.12.2026</span>
+                <span>Готовые туры в 4 сценариях</span>
               </div>
             </div>
+          </div>
+
+          <div class="hero-deals" aria-label="Популярные новогодние направления">
+            <button class="hero-deal" type="button" data-jump-job="easy" data-jump-dir="egypt">
+              <span class="hero-deal-thumb"><img src="assets/images/egypt.jpg" alt="Египет, Красное море" /></span>
+              <span class="hero-deal-body">
+                <span class="hero-deal-title">Египет</span>
+                <span class="hero-deal-meta">Шарм и Хургада · +23° днём</span>
+                <span class="hero-deal-price" data-deal-price="egypt">—</span>
+              </span>
+              <span class="hero-deal-arrow" aria-hidden="true"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></span>
+            </button>
+
+            <button class="hero-deal" type="button" data-jump-job="warm" data-jump-dir="thailand">
+              <span class="hero-deal-thumb"><img src="assets/images/thailand.jpg" alt="Таиланд, пляжи Пхукета" /></span>
+              <span class="hero-deal-body">
+                <span class="hero-deal-title">Таиланд</span>
+                <span class="hero-deal-meta">Пхукет · воздух +28°, море +29°</span>
+                <span class="hero-deal-price" data-deal-price="thailand">—</span>
+              </span>
+              <span class="hero-deal-arrow" aria-hidden="true"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></span>
+            </button>
+
+            <button class="hero-deal" type="button" data-jump-job="cities" data-jump-dir="uae">
+              <span class="hero-deal-thumb"><img src="assets/images/dubai.jpg" alt="ОАЭ, Дубай" /></span>
+              <span class="hero-deal-body">
+                <span class="hero-deal-title">ОАЭ</span>
+                <span class="hero-deal-meta">Дубай · салюты и пляж +25°</span>
+                <span class="hero-deal-price" data-deal-price="uae">—</span>
+              </span>
+              <span class="hero-deal-arrow" aria-hidden="true"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></span>
+            </button>
           </div>
         </div>
       </div>
@@ -3868,13 +3970,17 @@ const hotelPhotos = {
       const dirs = jobs.flatMap(j => j.directions.filter(d => !d.premiumOnly || activeSegment === "premium"));
       let hotelCount = 0;
       let minPrice = Infinity;
+      const dirMinPrices = {};
       dirs.forEach(d => {
         const list = [d.hotels[activeSegment], ...(hotelAlternatives[d.id]?.[activeSegment] || [])].filter(Boolean);
         hotelCount += list.length;
+        let dMin = Infinity;
         list.forEach(h => {
           const val = Number(String(h[1] || "").replace(/\D/g, ""));
           if (val > 0 && val < minPrice) minPrice = val;
+          if (val > 0 && val < dMin) dMin = val;
         });
+        if (Number.isFinite(dMin)) dirMinPrices[d.id] = dMin;
       });
 
       if ($("#heroLead")) $("#heroLead").textContent = segmentCopy[activeSegment].hero;
@@ -3885,6 +3991,10 @@ const hotelPhotos = {
       if ($("#heroStatSummary")) {
         $("#heroStatSummary").textContent = `${hotelCount} ${pluralRu(hotelCount, "отель", "отеля", "отелей")} · ${dirs.length} ${pluralRu(dirs.length, "направление", "направления", "направлений")}`;
       }
+      document.querySelectorAll("[data-deal-price]").forEach(el => {
+        const val = dirMinPrices[el.dataset.dealPrice];
+        el.textContent = Number.isFinite(val) ? `от ${val.toLocaleString("ru-RU")} ₽` : "—";
+      });
     }
 
     function setSegment(segment, animate = true) {
@@ -3992,7 +4102,7 @@ const hotelPhotos = {
       if (!hasGsap) return;
       const mm = window.gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const heroItems = window.gsap.utils.toArray(".hero-content h1, .hero-lead, .hero-actions, .hero-trust, .hero-visual, .hero-countdown-float, .hero-photo-badge");
+        const heroItems = window.gsap.utils.toArray(".hero-content h1, .hero-lead, .hero-actions, .hero-trust, .hero-visual, .hero-countdown-float, .hero-photo-badge, .hero-deal");
         lockCssTransition(heroItems);
         const heroTl = window.gsap.timeline({
           defaults: { ease: "power3.out", force3D: false },
@@ -4000,16 +4110,19 @@ const hotelPhotos = {
         });
         heroTl
           .from(".hero-content h1, .hero-lead, .hero-actions, .hero-trust", {
-            y: 16, autoAlpha: 0, duration: 0.78, stagger: 0.09, clearProps: "opacity,visibility"
+            y: 16, autoAlpha: 0, duration: 0.72, stagger: 0.07, clearProps: "opacity,visibility"
           })
           .from(".hero-visual", {
-            scale: 0.98, autoAlpha: 0, duration: 0.85, clearProps: "opacity,visibility"
+            scale: 0.985, autoAlpha: 0, duration: 0.78, clearProps: "opacity,visibility"
+          }, "-=0.52")
+          .from(".hero-deal", {
+            y: 14, autoAlpha: 0, duration: 0.62, stagger: 0.08, clearProps: "opacity,visibility"
           }, "-=0.58")
           .from(".hero-countdown-float", {
-            y: -10, autoAlpha: 0, duration: 0.62, ease: "power3.out", clearProps: "opacity,visibility"
+            y: -10, autoAlpha: 0, duration: 0.56, ease: "power3.out", clearProps: "opacity,visibility"
           }, "-=0.48")
           .from(".hero-photo-badge", {
-            y: 12, autoAlpha: 0, duration: 0.62, ease: "power3.out", clearProps: "opacity,visibility"
+            y: 12, autoAlpha: 0, duration: 0.56, ease: "power3.out", clearProps: "opacity,visibility"
           }, "-=0.46");
 
         if (!hasScrollTrigger) return;
